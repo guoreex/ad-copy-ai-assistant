@@ -1,0 +1,12 @@
+# Local secrets and personal config. Do not commit.
+config.json
+*.local.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated when Chrome loads the unpacked extension
+_metadata/

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ad Copy AI Assistant</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sidebar-container">
+    <header class="header">
+      <h1>Ad Copy AI Assistant</h1>
+      <div class="header-actions">
+        <a href="https://www.adsworld.cn" target="_blank" class="btn btn-brand">X Media</a>
+        <button id="settingsBtn" class="btn btn-settings">Settings</button>
+      </div>
+    </header>
+
+    <div id="settingsPanel" class="settings-panel hidden">
+      <div class="form-group">
+        <label>Base URL</label>
+        <input type="text" id="baseUrl" placeholder="https://api.openai.com/v1">
+      </div>
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="apiKey" placeholder="Enter your API key">
+      </div>
+      <div class="form-group">
+        <label>Model ID</label>
+        <input type="text" id="modelSelect" placeholder="Example: qwen-plus">
+      </div>
+      <div class="button-row">
+        <button id="saveSettings" class="btn btn-primary">Save settings</button>
+        <button id="closeSettings" class="btn btn-secondary">Close</button>
+      </div>
+      <div class="settings-file-row">
+        <button id="exportSettings" class="btn-link-small">Export config (config.json)</button>
+        <button id="importSettings" class="btn-link-small">Import config</button>
+        <input type="file" id="importSettingsFile" accept=".json" class="hidden">
+      </div>
+      <p class="help-text">The config file stores model settings and prompt templates. After an update, put the exported config.json in the new folder to restore them. Do not commit a file that contains your API key.</p>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-buttons">
+        <button id="readPage" class="btn btn-primary">Read page</button>
+        <button id="addSelection" class="btn btn-secondary">Add selection</button>
+        <button id="extractVideos" class="btn btn-secondary" title="Scan videos on this page, including HLS. Start playback before extracting.">Extract video</button>
+      </div>
+      <span id="statusText" class="status-text">Ready</span>
+    </div>
+
+    <div id="videoPickPanel" class="video-pick-panel hidden">
+      <div class="video-pick-header">
+        <span>Videos found on this page</span>
+        <button id="closeVideoPick" class="btn-icon">×</button>
+      </div>
+      <div id="videoPickList" class="video-pick-list"></div>
+    </div>
+
+    <div class="tabs-nav">
+      <button class="tab-btn active" data-tab="content">Library <span id="contentBadge" class="tab-badge hidden">0</span></button>
+      <button class="tab-btn" data-tab="chat">Chat</button>
+    </div>
+
+    <div class="tabs-content">
+      <div id="contentTab" class="tab-panel active">
+        <div class="content-panel">
+          <div class="panel-header">
+            <button id="clearContent" class="btn-link">Clear library</button>
+          </div>
+          <div id="contentEmpty" class="empty-state"><p>Nothing here yet. Click “Read page”.</p></div>
+          <div id="contentArea" class="content-area hidden">
+            <div class="content-block"><label>Page title</label><input type="text" id="pageTitle" class="editable-input"></div>
+            <div class="content-block"><label>Text (blank lines removed)</label><textarea id="pageText" class="editable-textarea"></textarea></div>
+            <div class="content-block">
+              <div class="block-header"><label>Images</label><button id="deleteSelectedImages" class="btn-link-small btn-danger">Delete selected</button></div>
+              <div id="imageGallery" class="image-gallery"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chatTab" class="tab-panel">
+        <div class="chat-panel">
+          <div class="panel-header"><button id="clearChat" class="btn-link">Clear chat</button></div>
+          <div id="chatArea" class="chat-area"><div id="messages" class="messages"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="attachmentBar" class="attachment-bar hidden"></div>
+
+    <div id="urlBar" class="url-bar hidden">
+      <select id="urlType" class="url-type">
+        <option value="auto">Auto</option>
+        <option value="image">Image</option>
+        <option value="video">Video</option>
+      </select>
+      <input type="text" id="urlInput" class="url-input" placeholder="Paste a public image or video URL. Video up to 2GB.">
+      <button id="urlAddBtn" class="btn btn-primary btn-url-add">Add</button>
+    </div>
+
+    <div class="input-area">
+      <div class="input-resize-handle" id="inputResizeHandle" title="Drag to resize the input"></div>
+      <textarea id="userInput" placeholder="Type a prompt... (Enter to send)" rows="2"></textarea>
+      <div class="input-buttons">
+        <button id="attachBtn" class="btn btn-attach" title="Add a local image or video (max 7MB)">+ Local</button>
+        <button id="urlBtn" class="btn btn-attach" title="Paste a public image or video URL (video up to 2GB)">+ Link</button>
+        <button id="templateBtn" class="btn btn-template">Templates</button>
+        <button id="sendBtn" class="btn btn-send">Send</button>
+        <button id="stopBtn" class="btn btn-stop hidden">Stop</button>
+      </div>
+    </div>
+    <input type="file" id="localFileInput" accept="image/*,video/*" multiple class="hidden">
+
+    <div id="templatePanel" class="template-panel hidden">
+      <div class="template-header">
+        <h4>Prompt templates</h4>
+        <div class="header-tools">
+          <span class="header-tip">Import and export are in Settings</span>
+          <button id="closeTemplate" class="btn-icon">×</button>
+        </div>
+      </div>
+      <div class="template-content">
+        <div id="templateList" class="template-list"></div>
+        <div class="template-add">
+          <input type="text" id="templateName" placeholder="Template name" class="template-input">
+          <textarea id="templateText" placeholder="Prompt text..." class="template-textarea"></textarea>
+          <button id="saveTemplate" class="btn btn-primary btn-full">Save / update template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="mux.min.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
